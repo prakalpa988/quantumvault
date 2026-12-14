@@ -27,26 +27,44 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
-DATABASE_PATH = Path(__file__).with_name("transactions.db")
-app = FastAPI(title="QuantumVault", version="1.0.0")
+APP_DIR = Path(__file__).resolve().parent
+DATABASE_PATH = APP_DIR / "transactions.db"
+STATIC_DIR = APP_DIR / "static"
 
-# Serving the dashboard straight out of /static so I don't need a separate
-# frontend build step — everything lives in one FastAPI process, which
-# keeps the free-tier deploy simple.
-if os.path.exists("static"):
-    app.mount("/static", StaticFiles(directory="static"), name="static")
+app = FastAPI(
+    title="QuantumVault",
+    version="1.0.0",
+)
+
+# Serve the dashboard from the app/static directory.
+if STATIC_DIR.is_dir():
+    app.mount(
+        "/static",
+        StaticFiles(directory=STATIC_DIR),
+        name="static",
+    )
 
 
 @app.get("/", response_class=HTMLResponse)
 async def get_dashboard() -> HTMLResponse:
-    html_path = os.path.join("static", "index.html")
-    if os.path.exists(html_path):
-        with open(html_path, "r") as file:
-            return HTMLResponse(content=file.read(), status_code=200)
-    # Fallback so the API doesn't just 500 if I forget to deploy the HTML —
-    # learned this the hard way during an earlier Render deploy attempt.
-    return HTMLResponse(content="<h1>Dashboard file missing</h1>", status_code=404)
+    html_path = STATIC_DIR / "index.html"
 
+    if html_path.is_file():
+        return HTMLResponse(
+            content=html_path.read_text(encoding="utf-8"),
+            status_code=200,
+        )
+
+    return HTMLResponse(
+        content="<h1>Dashboard file missing</h1>",
+        status_code=404,
+    )
+     
+# Serving the dashboard straight out of /static so I don't need a separate
+# frontend build step — everything lives in one FastAPI process, which
+# keeps the free-tier deploy simple.
+# if os.path.exists("static"):
+ #   app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/health")
 def health() -> dict[str, str]:
@@ -120,7 +138,7 @@ def migrate_transaction(tx_id: int) -> dict[str, Any]:
     Worth being clear about what this does NOT do: it doesn't touch the
     original transaction data (sender/receiver/amount), only the signature
     and public key. In a real system you'd probably want an audit trail of
-    the old signature too, but I didn't build that — flagged as a known
+    the old signature too, but I didn't build that, and it is flagged as a known
     simplification, not something I forgot.
     """
     with sqlite3.connect(DATABASE_PATH) as connection:

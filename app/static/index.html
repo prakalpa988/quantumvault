@@ -124,7 +124,7 @@
     </div>
     <div class="actions">
       <button id="runAuditBtn" class="primary">Run Audit</button>
-      <button id="migrateAllBtn">Migrate All Vulnerable</button>
+      <button id="migrateAllBtn">Migrate Selected</button>
     </div>
     <table id="txTable" style="display:none;">
       <thead>
@@ -241,7 +241,7 @@
       await runAudit();
     } finally {
       btn.disabled = false;
-      btn.textContent = "Migrate All Vulnerable";
+      btn.textContent = "Migrate Selected";
     }
   });
 

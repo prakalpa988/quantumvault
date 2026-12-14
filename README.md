@@ -37,3 +37,12 @@ uvicorn main:app --reload
 - Interactive docs: `http://127.0.0.1:8000/docs`
 
 ##LINK: https://quantumvault-nhwh.onrender.com/ 
+
+## Current Limitations
+
+- The transaction data is synthetic.
+- The audit currently classifies risk using the stored algorithm metadata.
+- Migration currently replaces the stored signature rather than preserving migration history.
+- Benchmarks are exploratory single-run measurements.
+- Results depend on the machine, library version and system load.
+- This is a prototype, not a production financial system.
